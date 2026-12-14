@@ -1,0 +1,25 @@
+{% extends 'eventos/base.html' %}
+
+{% block contenido %}
+<h1>Actividades</h1>
+
+<h2 class="h5">Filtro</h2>
+<form action="" method="get" class="mb-4">
+    <label for="nombre">Nombre: </label>
+    <input type="text" id="nombre" name="nombre" placeholder="Nombre de la actividad" value="{{ nombre }}">
+    <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+</form>
+
+<ul>
+    {% for actividad in actividades %}
+    <li>
+        <a href="{% url 'detalleactividad' actividad.pk %}">{{ actividad.nombre }}</a>
+        - {{ actividad.lugar }} - {{ actividad.fecha|date:"d/m/Y" }} - Plazas: {{ actividad.plazas }}
+    </li>
+    {% empty %}
+    <li>No hay actividades disponibles.</li>
+    {% endfor %}
+</ul>
+
+<a href="{% url 'nuevaactividad' %}" class="btn btn-success">Nueva actividad</a>
+{% endblock %}

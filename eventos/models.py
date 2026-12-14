@@ -1,0 +1,52 @@
+from django.db import models
+
+class Lugar(models.Model):
+    nombre = models.CharField(max_length=100, unique=True)
+    direccion = models.CharField(max_length=150)
+    aforo = models.PositiveIntegerField()
+
+    class Meta:
+        verbose_name_plural = "lugares"
+        ordering = ["nombre"]
+        
+    def __str__(self):
+        return self.nombre
+
+
+class Organizador(models.Model):
+    nombre = models.CharField(max_length=100, unique=True)
+    email = models.EmailField()
+    activo = models.BooleanField(default=True)
+    
+    class Meta:
+        verbose_name_plural = "organizadores"
+        ordering = ["nombre"]
+        
+    def __str__(self):
+        return self.nombre
+
+
+class Actividad(models.Model):
+    CATEGORIAS = [
+        ("concierto", "Concierto"),
+        ("teatro", "Teatro"),
+        ("taller", "Taller"),
+        ("mercadillo", "Mercadillo"),
+        ("infantil", "Infantil"),
+    ]
+    
+    nombre = models.CharField(max_length=100, unique=True)
+    fecha = models.DateField()
+    precio = models.DecimalField(max_digits=6, decimal_places=2)
+    cancelada = models.BooleanField(default=False)
+    lugar = models.ForeignKey(Lugar, on_delete=models.PROTECT, related_name="actividades")
+    categoria = models.CharField(max_length=20, choices=CATEGORIAS)
+    plazas = models.PositiveIntegerField()
+    organizadores = models.ManyToManyField(Organizador, related_name="actividades", blank=True)
+    
+    class Meta:
+        verbose_name_plural = "actividades"
+        ordering = ["fecha", "nombre"]
+        
+    def __str__(self):
+        return self.nombre

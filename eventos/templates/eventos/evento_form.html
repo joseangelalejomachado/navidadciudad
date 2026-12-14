@@ -1,0 +1,25 @@
+{% extends 'eventos/base.html' %}
+
+{% block contenido %}
+<h1>
+    {% if action == 'new' %}Nueva actividad{% elif action == 'edit' %}Editar actividad{% else %}Detalle de la actividad{% endif %}
+</h1>
+
+<form action="" method="post">
+    {% csrf_token %}
+    <fieldset {% if action == 'detail' %}disabled{% endif %}>
+        {{ formulario.as_p }}
+    </fieldset>
+
+    {% if action == 'new' %}
+    <button type="submit" class="btn btn-primary">Crear actividad</button>
+    {% elif action == 'edit' %}
+    <button type="submit" class="btn btn-primary">Guardar cambios</button>
+    {% endif %}
+    <a href="{% url 'listaactividades' %}" class="btn btn-outline-secondary">Volver</a>
+    {% if action == 'detail' %}
+    <a href="{% url 'editaractividad' formulario.instance.pk %}" class="btn btn-outline-primary">Editar</a>
+    <a href="{% url 'eliminaractividad' formulario.instance.pk %}" class="btn btn-outline-danger">Eliminar</a>
+    {% endif %}
+</form>
+{% endblock %}
