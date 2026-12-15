@@ -134,6 +134,11 @@ MAILERS = {
 # idénticas en Django 5.2 (AutoField por defecto) y en 6.x (BigAutoField por defecto)
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# Archivos multimedia (carteles subidos por los usuarios)
+# MEDIA_ROOT: carpeta del disco donde se guardan. MEDIA_URL: ruta con la que se piden desde el navegador.
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
 # Etiquetas de los mensajes de Django: coinciden con las clases de las alertas de Bootstrap
 MESSAGE_TAGS = {
     messages.DEBUG: "alert-dark",
