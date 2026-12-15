@@ -2,14 +2,24 @@
 
 {% block contenido %}
 <h1>
-    {% if action == 'new' %}Nueva actividad{% elif action == 'edit' %}Editar actividad{% else %}Detalle de la
-    actividad{% endif %}
+    {% if action == 'new' %}Nueva actividad{% elif action == 'edit' %}Editar actividad{% else %}Detalle de la actividad{% endif %}
 </h1>
+
+{% if action != 'new' %}
+<div class="mb-3">
+    {% if actividad.imagen %}
+    <img src="{{ actividad.imagen.url }}" alt="Cartel de {{ actividad.nombre }}" class="img-fluid rounded" style="max-height: 260px;">
+    {% else %}
+    {% load static %}
+    <img src="{% static 'eventos/sin_cartel.svg' %}" alt="Sin cartel" class="img-fluid rounded" style="max-height: 260px;">
+    {% endif %}
+</div>
+{% endif %}
 
 <!-- enctype multipart/form-data: sin él el cartel (fichero) no llega a request.FILES -->
 <form action="" method="post" enctype="multipart/form-data">
     {% csrf_token %}
-    <fieldset {% if action=='detail' %}disabled{% endif %}>
+    <fieldset {% if action == 'detail' %}disabled{% endif %}>
         {{ formulario.as_p }}
     </fieldset>
 

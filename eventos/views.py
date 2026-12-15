@@ -19,7 +19,7 @@ def listaactividades(request):
 def detalleactividad(request, pk):
     actividad = get_object_or_404(Actividad, pk=pk)
     formulario = ActividadForm(instance=actividad)
-    return render(request, "eventos/evento_form.html", {"formulario": formulario, "action": "detail"})
+    return render(request, "eventos/evento_form.html", {"formulario": formulario, "actividad": actividad, "action": "detail"})
 
 
 def nuevaactividad(request):
@@ -49,8 +49,8 @@ def editaractividad(request, pk):
             return redirect("listaactividades")
     else:
         formulario = ActividadForm(instance=actividad)
-        
-    return render(request, "eventos/evento_form.html", {"formulario": formulario, "action": "edit"})
+
+    return render(request, "eventos/evento_form.html", {"formulario": formulario, "actividad": actividad, "action": "edit"})
 
 
 def eliminaractividad(request, pk):
