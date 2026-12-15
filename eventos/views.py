@@ -24,8 +24,9 @@ def detalleactividad(request, pk):
 
 def nuevaactividad(request):
     if request.method == "POST":
-        formulario = ActividadForm(request.POST)
-        
+        # request.FILES contiene el cartel subido: los ficheros no viajan en request.POST
+        formulario = ActividadForm(request.POST, request.FILES)
+
         if formulario.is_valid():
             formulario.save()
             messages.success(request, "Actividad creada correctamente.")
@@ -40,8 +41,8 @@ def editaractividad(request, pk):
     actividad = get_object_or_404(Actividad, pk=pk)
     
     if request.method == "POST":
-        formulario = ActividadForm(request.POST, instance=actividad)
-        
+        formulario = ActividadForm(request.POST, request.FILES, instance=actividad)
+
         if formulario.is_valid():
             formulario.save()
             messages.success(request, "Actividad actualizada correctamente.")
