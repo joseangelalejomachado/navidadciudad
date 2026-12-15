@@ -42,6 +42,8 @@ class Actividad(models.Model):
     lugar = models.ForeignKey(Lugar, on_delete=models.PROTECT, related_name="actividades")
     categoria = models.CharField(max_length=20, choices=CATEGORIAS)
     plazas = models.PositiveIntegerField()
+    # El cartel es opcional. ImageField necesita Pillow
+    imagen = models.ImageField(upload_to="actividades/", blank=True)
     organizadores = models.ManyToManyField(Organizador, related_name="actividades", blank=True)
     
     class Meta:
