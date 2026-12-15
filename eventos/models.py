@@ -52,3 +52,18 @@ class Actividad(models.Model):
         
     def __str__(self):
         return self.nombre
+
+
+class FichaActividad(models.Model):
+    # Relación 1:0..1: una actividad puede tener una única ficha
+    actividad = models.OneToOneField(Actividad, on_delete=models.CASCADE, related_name="ficha")
+    descripcion = models.TextField()
+    edad_minima = models.PositiveSmallIntegerField(default=0)
+    requiere_inscripcion = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = "ficha de actividad"
+        verbose_name_plural = "fichas de actividad"
+
+    def __str__(self):
+        return f"Ficha de {self.actividad}"
