@@ -1,8 +1,9 @@
 from django.contrib import messages
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import ActividadForm, FiltroActividadForm
-from .models import Actividad
+from .forms import ActividadForm, FichaActividadForm, FiltroActividadForm
+from .models import Actividad, FichaActividad
 
 
 def listaactividades(request):
@@ -35,39 +36,83 @@ def listaactividades(request):
 
 def detalleactividad(request, pk):
     actividad = get_object_or_404(Actividad, pk=pk)
+    ficha = FichaActividad.objects.filter(actividad=actividad).first()
     formulario = ActividadForm(instance=actividad)
-    return render(request, "eventos/evento_form.html", {"formulario": formulario, "actividad": actividad, "action": "detail"})
+    ficha_form = FichaActividadForm(instance=ficha, prefix="ficha")
+    return render(
+        request,
+        "eventos/evento_form.html",
+        {
+            "formulario": formulario,
+            "ficha_form": ficha_form,
+            "actividad": actividad,
+            "action": "detail",
+        },
+    )
+
 
 
 def nuevaactividad(request):
     if request.method == "POST":
-        # request.FILES contiene el cartel subido: los ficheros no viajan en request.POST
+        # request.FILES para que los ficheros no viajan en request.POST
         formulario = ActividadForm(request.POST, request.FILES)
+        # el prefijo evita que dos páginas mezclen sus campos
+        ficha_form = FichaActividadForm(request.POST, prefix="ficha")
 
-        if formulario.is_valid():
-            formulario.save()
-            messages.success(request, "Actividad creada correctamente.")
+        if formulario.is_valid() and ficha_form.is_valid():
+            # atomic: o se guardan la actividad y su ficha, o no se guarda nada
+            with transaction.atomic():
+                actividad = formulario.save()
+                ficha = ficha_form.save(commit=False)
+                ficha.actividad = actividad
+                ficha.save()
+            messages.success(request, f"La actividad «{actividad.nombre}» se ha creado correctamente.")
+            # Post/Redirect/Get: evita reenviar el formulario al recargar la página
             return redirect("listaactividades")
     else:
         formulario = ActividadForm()
-        
-    return render(request, "eventos/evento_form.html", {"formulario": formulario, "action": "new"})
+        ficha_form = FichaActividadForm(prefix="ficha")
+
+    return render(
+        request,
+        "eventos/evento_form.html",
+        {"formulario": formulario, "ficha_form": ficha_form, "action": "new"},
+    )
+
 
 
 def editaractividad(request, pk):
     actividad = get_object_or_404(Actividad, pk=pk)
+    ficha = FichaActividad.objects.filter(actividad=actividad).first() # Si no existe ficha, ficha será None y el formulario se creará vacío
     
     if request.method == "POST":
+        # instance=...: así se actualiza la actividad existente y no se crea otra (sin duplicar)
         formulario = ActividadForm(request.POST, request.FILES, instance=actividad)
-
-        if formulario.is_valid():
-            formulario.save()
-            messages.success(request, "Actividad actualizada correctamente.")
+        ficha_form = FichaActividadForm(request.POST, instance=ficha, prefix="ficha")
+        
+        if formulario.is_valid() and ficha_form.is_valid():
+            with transaction.atomic():
+                actividad = formulario.save()
+                ficha = ficha_form.save(commit=False)
+                ficha.actividad = actividad
+                ficha.save()
+            messages.success(request, f"La actividad «{actividad.nombre}» se ha modificado correctamente.")
             return redirect("listaactividades")
     else:
         formulario = ActividadForm(instance=actividad)
+        ficha_form = FichaActividadForm(instance=ficha, prefix="ficha")
 
-    return render(request, "eventos/evento_form.html", {"formulario": formulario, "actividad": actividad, "action": "edit"})
+    return render(
+        request,
+        "eventos/evento_form.html",
+        {
+            "formulario": formulario,
+            "ficha_form": ficha_form,
+            "actividad": actividad,
+            "action": "edit",
+        },
+    )
+
 
 
 def eliminaractividad(request, pk):

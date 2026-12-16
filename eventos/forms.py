@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Actividad, Lugar
+from .models import Actividad, FichaActividad, Lugar
 
 
 class FiltroActividadForm(forms.Form):
@@ -71,3 +71,17 @@ class ActividadForm(forms.ModelForm):
             raise forms.ValidationError("El precio no puede ser negativo.")
         
         return precio
+
+
+class FichaActividadForm(forms.ModelForm):
+    class Meta:
+        model = FichaActividad
+        # La actividad no se pide: la asigna la vista al guardar
+        fields = ["descripcion", "edad_minima", "requiere_inscripcion"]
+        labels = {
+            "descripcion": "Descripción",
+            "edad_minima": "Edad mínima",
+            "requiere_inscripcion": "Requiere inscripción",
+        }
+        widgets = {"descripcion": forms.Textarea(attrs={"rows": 4})}
+        help_texts = {"edad_minima": "Escribe 0 si no hay edad mínima."}

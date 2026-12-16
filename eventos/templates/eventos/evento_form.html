@@ -21,6 +21,9 @@
     {% csrf_token %}
     <fieldset {% if action == 'detail' %}disabled{% endif %}>
         {{ formulario.as_p }}
+
+        <h2 class="h4 mt-4">Ficha de la actividad</h2>
+        {{ ficha_form.as_p }}
     </fieldset>
 
     {% if action == 'new' %}
