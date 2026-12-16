@@ -1,12 +1,20 @@
 from django.db import models
+from django.core.validators import MaxValueValidator
 from django.db.models import Sum
 from django.utils import timezone
+
+from .validators import (
+    validar_mayor_que_cero,
+    validar_precio_positivo,
+    validar_tamano_archivo,
+    validar_telefono,
+)
 
 
 class Lugar(models.Model):
     nombre = models.CharField(max_length=100, unique=True)
     direccion = models.CharField(max_length=150)
-    aforo = models.PositiveIntegerField()
+    aforo = models.PositiveIntegerField(validators=[validar_mayor_que_cero])
 
     class Meta:
         verbose_name_plural = "lugares"
@@ -40,13 +48,15 @@ class Actividad(models.Model):
     
     nombre = models.CharField(max_length=100, unique=True)
     fecha = models.DateField()
-    precio = models.DecimalField(max_digits=6, decimal_places=2)
+    precio = models.DecimalField(max_digits=6, decimal_places=2, validators=[validar_precio_positivo])
     cancelada = models.BooleanField(default=False)
     lugar = models.ForeignKey(Lugar, on_delete=models.PROTECT, related_name="actividades")
     categoria = models.CharField(max_length=20, choices=CATEGORIAS)
-    plazas = models.PositiveIntegerField()
+    # Plazas totales ofertadas. Las disponibles se calculan, no se guardan (apartado 11 del enunciado)
+    plazas = models.PositiveIntegerField(validators=[validar_mayor_que_cero])
     # El cartel es opcional. ImageField necesita Pillow
-    imagen = models.ImageField(upload_to="actividades/", blank=True)
+    imagen = models.ImageField(upload_to="actividades/", blank=True, validators=[validar_tamano_archivo])
+    # La tabla intermedia (actividad - organizador) la genera Django
     organizadores = models.ManyToManyField(Organizador, related_name="actividades", blank=True)
     
     class Meta:
@@ -78,7 +88,7 @@ class FichaActividad(models.Model):
     # Relación 1:0..1: una actividad puede tener una única ficha
     actividad = models.OneToOneField(Actividad, on_delete=models.CASCADE, related_name="ficha")
     descripcion = models.TextField()
-    edad_minima = models.PositiveSmallIntegerField(default=0)
+    edad_minima = models.PositiveSmallIntegerField(default=0, validators=[MaxValueValidator(120)])
     requiere_inscripcion = models.BooleanField(default=True)
 
     class Meta:
@@ -93,8 +103,8 @@ class Inscripcion(models.Model):
     actividad = models.ForeignKey(Actividad, on_delete=models.CASCADE, related_name="inscripciones")
     nombre = models.CharField(max_length=100)
     email = models.EmailField()
-    telefono = models.CharField(max_length=15)
-    asistentes = models.PositiveIntegerField(default=1)
+    telefono = models.CharField(max_length=15, validators=[validar_telefono])
+    asistentes = models.PositiveIntegerField(default=1, validators=[validar_mayor_que_cero])
     observaciones = models.TextField(blank=True)
     
     class Meta:
