@@ -1,4 +1,7 @@
 from django.db import models
+from django.db.models import Sum
+from django.utils import timezone
+
 
 class Lugar(models.Model):
     nombre = models.CharField(max_length=100, unique=True)
@@ -52,6 +55,23 @@ class Actividad(models.Model):
         
     def __str__(self):
         return self.nombre
+    
+    def plazas_ocupadas(self):
+        """Suma de los asistentes de todas las inscripciones de la actividad."""
+        total = self.inscripciones.aggregate(total=Sum("asistentes"))["total"]
+        return total or 0
+    
+    def plazas_disponibles(self):
+        """Atributo calculado: plazas totales menos plazas ocupadas."""
+        return self.plazas - self.plazas_ocupadas()
+    
+    def admite_reservas(self):
+        """Una actividad admite reservas si no está cancelada, no ha pasado y quedan plazas."""
+        return (
+            not self.cancelada
+            and self.fecha >= timezone.localdate()
+            and self.plazas_disponibles() > 0
+        )
 
 
 class FichaActividad(models.Model):
@@ -67,3 +87,19 @@ class FichaActividad(models.Model):
 
     def __str__(self):
         return f"Ficha de {self.actividad}"
+
+
+class Inscripcion(models.Model):
+    actividad = models.ForeignKey(Actividad, on_delete=models.CASCADE, related_name="inscripciones")
+    nombre = models.CharField(max_length=100)
+    email = models.EmailField()
+    telefono = models.CharField(max_length=15)
+    asistentes = models.PositiveIntegerField(default=1)
+    observaciones = models.TextField(blank=True)
+    
+    class Meta:
+        verbose_name = "inscripción"
+        verbose_name_plural = "inscripciones"
+        
+    def __str__(self):
+        return f"{self.nombre} ({self.asistentes}) en {self.actividad}"

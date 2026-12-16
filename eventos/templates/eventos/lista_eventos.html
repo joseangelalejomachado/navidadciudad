@@ -14,7 +14,7 @@
     {% for actividad in actividades %}
     <li>
         <a href="{% url 'detalleactividad' actividad.pk %}">{{ actividad.nombre }}</a>
-        - {{ actividad.lugar }} - {{ actividad.fecha|date:"d/m/Y" }} - Plazas: {{ actividad.plazas }}
+        - {{ actividad.lugar }} - {{ actividad.fecha|date:"d/m/Y" }} - Plazas libres: {{ actividad.plazas_disponibles }} de {{ actividad.plazas }}
     </li>
     {% empty %}
     <li>No hay actividades disponibles.</li>
