@@ -1,19 +1,36 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import ActividadForm
+from .forms import ActividadForm, FiltroActividadForm
 from .models import Actividad
 
 
 def listaactividades(request):
     actividades = Actividad.objects.select_related("lugar")
     
-    # Filtro por nombre, por GET
-    nombre = request.GET.get("nombre", "")
-    if nombre:
-        actividades = actividades.filter(nombre__icontains=nombre)
+    # El filtro viaja por GET. Sin parámetros, el formulario queda sin vincular
+    filtro = FiltroActividadForm(request.GET or None)
+    
+    if filtro.is_valid():
+        datos = filtro.cleaned_data
         
-    return render(request, "eventos/lista_eventos.html", {"actividades": actividades, "nombre": nombre})
+        if datos["nombre"]:
+            actividades = actividades.filter(nombre__icontains=datos["nombre"])
+        if datos["categoria"]:
+            actividades = actividades.filter(categoria=datos["categoria"])
+        if datos["lugar"]:
+            actividades = actividades.filter(lugar=datos["lugar"])
+        if datos["fecha_desde"]:
+            actividades = actividades.filter(fecha__gte=datos["fecha_desde"])
+        if datos["fecha_hasta"]:
+            actividades = actividades.filter(fecha__lte=datos["fecha_hasta"])
+        # El precio puede valer 0, por eso se compara con None y no con if
+        if datos["precio_min"] is not None:
+            actividades = actividades.filter(precio__gte=datos["precio_min"])
+        if datos["precio_max"] is not None:
+            actividades = actividades.filter(precio__lte=datos["precio_max"])
+
+    return render(request, "eventos/lista_eventos.html", {"actividades": actividades, "filtro": filtro})
 
 
 def detalleactividad(request, pk):

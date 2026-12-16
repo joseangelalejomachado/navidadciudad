@@ -3,11 +3,11 @@
 {% block contenido %}
 <h1>Actividades</h1>
 
-<h2 class="h5">Filtro</h2>
+<!-- El filtro va por GET: los datos quedan en la URL y se pueden compartir -->
 <form action="" method="get" class="mb-4">
-    <label for="nombre">Nombre: </label>
-    <input type="text" id="nombre" name="nombre" placeholder="Nombre de la actividad" value="{{ nombre }}">
-    <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+    {{ filtro.as_p }}
+    <button type="submit" class="btn btn-primary">Filtrar</button>
+    <a href="{% url 'listaactividades' %}" class="btn btn-outline-secondary">Quitar filtros</a>
 </form>
 
 <ul>
