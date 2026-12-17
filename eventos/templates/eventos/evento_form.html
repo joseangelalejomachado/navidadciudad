@@ -1,4 +1,5 @@
 {% extends 'eventos/base.html' %}
+{% load crispy_forms_tags %}
 
 {% block contenido %}
 <h1>
@@ -21,10 +22,10 @@
 <form action="" method="post" enctype="multipart/form-data">
     {% csrf_token %}
     <fieldset {% if action == 'detail' %}disabled{% endif %}>
-        {{ formulario.as_p }}
+        {% crispy formulario %}
 
         <h2 class="h4 mt-4">Ficha de la actividad</h2>
-        {{ ficha_form.as_p }}
+        {{ ficha_form|crispy }}
     </fieldset>
 
     {% if action == 'new' %}

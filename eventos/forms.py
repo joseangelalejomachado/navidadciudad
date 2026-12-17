@@ -1,3 +1,5 @@
+from crispy_forms.helper import FormHelper
+from crispy_forms.layout import Column, Layout, Row
 from django import forms
 from django.db.models import F, Sum
 from django.db.models.functions import Coalesce
@@ -69,8 +71,19 @@ class ActividadForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Formulario dinámico, solo se ofrecen organizadores activos
-        # Si se edita, se mantienen los que ya tenía aunque ahora estén inactivos
+        # FormHelper: form_tag=False porque el <form> y el csrf_token los pone la plantilla
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.layout = Layout(
+            "nombre",
+            Row(Column("fecha"), Column("precio"), Column("categoria")),
+            Row(Column("lugar"), Column("plazas")),
+            "imagen",
+            "organizadores",
+            "cancelada",
+        )
+        # Formulario dinámico: solo se ofrecen organizadores activos.
+        # Si se edita, se mantienen los que ya tenía la actividad aunque ahora estén inactivos
         activos = Organizador.objects.filter(activo=True)
         if self.instance.pk:
             activos = Organizador.objects.filter(activo=True) | self.instance.organizadores.all()

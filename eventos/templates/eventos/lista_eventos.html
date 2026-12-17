@@ -1,11 +1,12 @@
 {% extends 'eventos/base.html' %}
+{% load crispy_forms_tags %}
 
 {% block contenido %}
 <h1>Actividades</h1>
 
 <!-- El filtro va por GET: los datos quedan en la URL y se pueden compartir -->
 <form action="" method="get" class="mb-4">
-    {{ filtro.as_p }}
+    {{ filtro|crispy }}
     <button type="submit" class="btn btn-primary">Filtrar</button>
     <a href="{% url 'listaactividades' %}" class="btn btn-outline-secondary">Quitar filtros</a>
 </form>

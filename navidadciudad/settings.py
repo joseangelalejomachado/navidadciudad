@@ -39,6 +39,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "crispy_forms",
+    "crispy_bootstrap5",
     "eventos",
 ]
 
@@ -152,3 +154,7 @@ MESSAGE_TAGS = {
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "listaactividades"
 LOGOUT_REDIRECT_URL = "listaactividades"
+
+# Crispy Forms: renderiza los formularios con las clases de Bootstrap 5
+CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
+CRISPY_TEMPLATE_PACK = "bootstrap5"
