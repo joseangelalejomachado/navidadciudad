@@ -1,7 +1,9 @@
 from django import forms
+from django.db.models import F, Sum
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
-from .models import Actividad, FichaActividad, Lugar, Organizador
+from .models import Actividad, FichaActividad, Inscripcion, Lugar, Organizador
 
 
 class FiltroActividadForm(forms.Form):
@@ -119,3 +121,42 @@ class FichaActividadForm(forms.ModelForm):
         }
         widgets = {"descripcion": forms.Textarea(attrs={"rows": 4})}
         help_texts = {"edad_minima": "Escribe 0 si no hay edad mínima."}
+
+
+class InscripcionForm(forms.ModelForm):
+    class Meta:
+        model = Inscripcion
+        fields = ["actividad", "nombre", "email", "telefono", "asistentes", "observaciones"]
+        labels = {
+            "actividad": "Actividad",
+            "nombre": "Nombre",
+            "email": "Correo electrónico",
+            "telefono": "Teléfono",
+            "asistentes": "Número de asistentes",
+            "observaciones": "Observaciones",
+        }
+        widgets = {"observaciones": forms.Textarea(attrs={"rows": 3})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Formulario dinámico, solo se pueden elegir actividades que admiten reservas
+        self.fields["actividad"].queryset = (
+            Actividad.objects.annotate(ocupadas=Coalesce(Sum("inscripciones__asistentes"), 0))
+            .filter(cancelada=False, fecha__gte=timezone.localdate(), plazas__gt=F("ocupadas"))
+            .order_by("fecha", "nombre")
+        )
+
+    def clean(self):
+        datos = super().clean()
+        actividad = datos.get("actividad")
+        asistentes = datos.get("asistentes")
+
+        if actividad:
+            if not actividad.admite_reservas():
+                self.add_error("actividad", "Esta actividad ya no admite reservas.")
+            elif asistentes and asistentes > actividad.plazas_disponibles():
+                self.add_error(
+                    "asistentes",
+                    f"Solo quedan {actividad.plazas_disponibles()} plazas disponibles.",
+                )
+        return datos

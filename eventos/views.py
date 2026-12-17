@@ -2,7 +2,7 @@ from django.contrib import messages
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import ActividadForm, FichaActividadForm, FiltroActividadForm
+from .forms import ActividadForm, FichaActividadForm, FiltroActividadForm, InscripcionForm
 from .models import Actividad, FichaActividad
 
 
@@ -83,7 +83,7 @@ def nuevaactividad(request):
 
 def editaractividad(request, pk):
     actividad = get_object_or_404(Actividad, pk=pk)
-    ficha = FichaActividad.objects.filter(actividad=actividad).first() # Si no existe ficha, ficha será None y el formulario se creará vacío
+    ficha = FichaActividad.objects.filter(actividad=actividad).first()
     
     if request.method == "POST":
         # instance=...: así se actualiza la actividad existente y no se crea otra (sin duplicar)
@@ -124,3 +124,18 @@ def eliminaractividad(request, pk):
         return redirect("listaactividades")
     
     return render(request, "eventos/evento_confirmar.html", {"actividad": actividad})
+
+
+def inscribirse(request):
+    if request.method == "POST":
+        formulario = InscripcionForm(request.POST)
+        
+        if formulario.is_valid():
+            inscripcion = formulario.save()
+            messages.success(request, "Tu inscripción se ha registrado correctamente.")
+            return redirect("detalleactividad", pk=inscripcion.actividad.pk)
+    else:
+        # ?actividad=<pk> deja la actividad preseleccionada desde el detalle o la lista
+        formulario = InscripcionForm(initial={"actividad": request.GET.get("actividad")})
+        
+    return render(request, "eventos/inscripcion_form.html", {"formulario": formulario})

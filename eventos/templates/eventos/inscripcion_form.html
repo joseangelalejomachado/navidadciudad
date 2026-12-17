@@ -1,0 +1,12 @@
+{% extends 'eventos/base.html' %}
+
+{% block contenido %}
+<h1>Inscribirse en una actividad</h1>
+
+<form action="" method="post">
+    {% csrf_token %}
+    {{ formulario.as_p }}
+    <button type="submit" class="btn btn-primary">Inscribirme</button>
+    <a href="{% url 'listaactividades' %}" class="btn btn-outline-secondary">Cancelar</a>
+</form>
+{% endblock %}
