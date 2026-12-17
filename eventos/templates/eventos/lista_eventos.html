@@ -10,17 +10,52 @@
     <a href="{% url 'listaactividades' %}" class="btn btn-outline-secondary">Quitar filtros</a>
 </form>
 
-<ul>
-    {% for actividad in actividades %}
-    <li>
-        <a href="{% url 'detalleactividad' actividad.pk %}">{{ actividad.nombre }}</a>
-        - {{ actividad.lugar }} - {{ actividad.fecha|date:"d/m/Y" }} - Plazas libres: {{ actividad.plazas_disponibles }} de {{ actividad.plazas }}
-    </li>
-    {% empty %}
-    <li>No hay actividades disponibles.</li>
-    {% endfor %}
-</ul>
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Actividad</th>
+            <th>Fecha</th>
+            <th>Lugar</th>
+            <th>Categoría</th>
+            <th>Precio</th>
+            <th>Plazas libres</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for actividad in actividades %}
+        <tr>
+            <td>
+                <a href="{% url 'detalleactividad' actividad.pk %}">{{ actividad.nombre }}</a>
+                {% if actividad.cancelada %}<span class="badge text-bg-danger">Cancelada</span>{% endif %}
+            </td>
+            <td>{{ actividad.fecha|date:"d/m/Y" }}</td>
+            <td>{{ actividad.lugar }}</td>
+            <td>{{ actividad.get_categoria_display }}</td>
+            <td>{{ actividad.precio }} €</td>
+            <td>{{ actividad.plazas_disponibles }} de {{ actividad.plazas }}</td>
+            <td class="text-end">
+                {% if actividad.admite_reservas %}
+                <a href="{% url 'inscribirse' %}?actividad={{ actividad.pk }}" class="btn btn-sm btn-success">Inscribirse</a>
+                {% endif %}
+                {% if perms.eventos.change_actividad %}
+                <a href="{% url 'editaractividad' actividad.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                {% endif %}
+                {% if perms.eventos.delete_actividad %}
+                <a href="{% url 'eliminaractividad' actividad.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7">No hay actividades.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
 
+{% if perms.eventos.add_actividad %}
 <a href="{% url 'nuevaactividad' %}" class="btn btn-success">Nueva actividad</a>
+{% endif %}
 <a href="{% url 'inscribirse' %}" class="btn btn-outline-success">Inscribirse</a>
 {% endblock %}

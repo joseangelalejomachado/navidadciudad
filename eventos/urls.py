@@ -4,9 +4,11 @@ from . import views
 
 urlpatterns = [
     path("", views.listaactividades, name="listaactividades"),
-    path("inscribirse", views.inscribirse, name="inscribirse"),
     path("actividades/nueva", views.nuevaactividad, name="nuevaactividad"),
-    path("actividades/detalle/<int:pk>", views.detalleactividad, name="detalleactividad"),
-    path("actividades/editar/<int:pk>", views.editaractividad, name="editaractividad"),
-    path("actividades/eliminar/<int:pk>", views.eliminaractividad, name="eliminaractividad"),
+    path("login", views.login_vista, name="login"),
+    path("logout", views.logout_vista, name="logout"),
+    path("inscribirse", views.inscribirse, name="inscribirse"),
+    path("actividades/<int:pk>", views.detalleactividad, name="detalleactividad"),
+    path("actividades/<int:pk>/editar", views.editaractividad, name="editaractividad"),
+    path("actividades/<int:pk>/eliminar", views.eliminaractividad, name="eliminaractividad"),
 ]

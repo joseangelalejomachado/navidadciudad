@@ -1,0 +1,12 @@
+{% extends 'eventos/base.html' %}
+
+{% block contenido %}
+<h1>Iniciar sesión</h1>
+
+<form action="" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {{ formulario.as_p }}
+    <button type="submit" class="btn btn-primary">Entrar</button>
+</form>
+{% endblock %}

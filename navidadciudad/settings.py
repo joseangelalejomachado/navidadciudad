@@ -147,3 +147,8 @@ MESSAGE_TAGS = {
     messages.WARNING: "alert-warning",
     messages.ERROR: "alert-danger",
 }
+
+# Autenticación: a dónde se manda al usuario que intenta entrar sin sesión
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "listaactividades"
+LOGOUT_REDIRECT_URL = "listaactividades"

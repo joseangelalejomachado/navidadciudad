@@ -13,6 +13,7 @@
     {% load static %}
     <img src="{% static 'eventos/sin_cartel.svg' %}" alt="Sin cartel" class="img-fluid rounded" style="max-height: 260px;">
     {% endif %}
+    <p class="mt-2 mb-0">Plazas libres: <strong>{{ actividad.plazas_disponibles }}</strong> de {{ actividad.plazas }}</p>
 </div>
 {% endif %}
 
@@ -33,8 +34,12 @@
     {% endif %}
     <a href="{% url 'listaactividades' %}" class="btn btn-outline-secondary">Volver</a>
     {% if action == 'detail' %}
-    <a href="{% url 'editaractividad' formulario.instance.pk %}" class="btn btn-outline-primary">Editar</a>
-    <a href="{% url 'eliminaractividad' formulario.instance.pk %}" class="btn btn-outline-danger">Eliminar</a>
+    {% if perms.eventos.change_actividad %}
+    <a href="{% url 'editaractividad' actividad.pk %}" class="btn btn-outline-primary">Editar</a>
+    {% endif %}
+    {% if perms.eventos.delete_actividad %}
+    <a href="{% url 'eliminaractividad' actividad.pk %}" class="btn btn-outline-danger">Eliminar</a>
+    {% endif %}
     {% endif %}
 </form>
 {% endblock %}
