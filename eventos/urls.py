@@ -5,6 +5,7 @@ from . import views
 urlpatterns = [
     path("", views.listaactividades, name="listaactividades"),
     path("actividades/nueva", views.nuevaactividad, name="nuevaactividad"),
+    path("actividades/cancelar", views.cancelaractividad, name="cancelaractividad"),
     path("login", views.login_vista, name="login"),
     path("logout", views.logout_vista, name="logout"),
     path("inscribirse", views.inscribirse, name="inscribirse"),

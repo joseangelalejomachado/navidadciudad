@@ -58,7 +58,8 @@ class FiltroActividadForm(forms.Form):
 class ActividadForm(forms.ModelForm):
     class Meta:
         model = Actividad
-        fields = "__all__"
+        # motivo_cancelacion no se edita aquí: solo se rellena desde el formulario de cancelación
+        exclude = ["motivo_cancelacion"]
         labels = {
             "nombre": "Nombre de la actividad",
             "precio": "Precio (€)",
@@ -173,3 +174,43 @@ class InscripcionForm(forms.ModelForm):
                     f"Solo quedan {actividad.plazas_disponibles()} plazas disponibles.",
                 )
         return datos
+
+
+class CancelarActividadForm(forms.Form):
+    """Formulario para cancelar una actividad sin borrarla. Es un Form: no guarda nada por sí mismo."""
+
+    actividad = forms.ModelChoiceField(
+        queryset=Actividad.objects.none(),
+        empty_label="Selecciona una actividad",
+        label="Actividad",
+        error_messages={
+            "required": "Debes seleccionar una actividad.",
+            "invalid_choice": "La actividad seleccionada no existe o ya está cancelada.",
+        },
+    )
+    motivo = forms.CharField(
+       min_length=20,
+       label="Motivo de cancelación de la reserva",
+       widget=forms.Textarea(attrs={"rows": 4}),
+       help_text="Minimo 20 caracteres"
+       error_messages={"required": "Debes indicar el motivo de cancelación"}
+    )
+    confirmacion = forms.BooleanField(
+        label="Confirmar la cancelación"
+        error_messages={"required": "Debe marcar esta casilla para poder confirmar la cancelación"}
+    )
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Formulario dinámico
+        self.fields["actividad"].queryset = Actividad.objects.filter(cancelada=False).order_by("nombre")
+    
+    def clean_actividad(self):
+        self.actividad = self.cleaned_data["actividad"]
+        if self.actividad.inscripciones.exists():
+            raise forms.ValidationError("No se puede cancelar una actividad con inscripciones activas")
+        return self.actividad
+        
+
+    
+

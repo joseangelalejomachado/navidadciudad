@@ -50,6 +50,8 @@ class Actividad(models.Model):
     fecha = models.DateField()
     precio = models.DecimalField(max_digits=6, decimal_places=2, validators=[validar_precio_positivo])
     cancelada = models.BooleanField(default=False)
+    # Se rellena al cancelar la actividad desde su formulario. Opcional: empieza vacío
+    motivo_cancelacion = models.TextField(blank=True)
     lugar = models.ForeignKey(Lugar, on_delete=models.PROTECT, related_name="actividades")
     categoria = models.CharField(max_length=20, choices=CATEGORIAS)
     # Plazas totales ofertadas. Las disponibles se calculan, no se guardan (apartado 11 del enunciado)
