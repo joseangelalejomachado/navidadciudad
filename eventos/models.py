@@ -71,7 +71,8 @@ class Actividad(models.Model):
     
     def plazas_disponibles(self):
         """Atributo calculado: plazas totales menos plazas ocupadas."""
-        return self.plazas - self.plazas_ocupadas()
+        ocupadas = self.inscripciones.aggregate(total=Sum("asistentes"))["total"] or 0
+        return self.plazas - ocupadas
     
     def admite_reservas(self):
         """Una actividad admite reservas si no está cancelada, no ha pasado y quedan plazas."""

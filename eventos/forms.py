@@ -117,7 +117,7 @@ class ActividadForm(forms.ModelForm):
 
         # Al editar no se pueden dejar menos plazas que las ya reservadas
         if plazas and self.instance.pk:
-            ocupadas = self.instance.plazas_ocupadas()
+            ocupadas = self.instance.inscripciones.aggregate(total=Sum("asistentes"))["total"] or 0
             if plazas < ocupadas:
                 self.add_error("plazas", f"Ya hay {ocupadas} plazas reservadas: no puedes ofertar menos.")
         return datos
