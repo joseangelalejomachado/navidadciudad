@@ -189,14 +189,14 @@ class CancelarActividadForm(forms.Form):
         },
     )
     motivo = forms.CharField(
-       min_length=20,
-       label="Motivo de cancelación de la reserva",
-       widget=forms.Textarea(attrs={"rows": 4}),
-       help_text="Minimo 20 caracteres"
-       error_messages={"required": "Debes indicar el motivo de cancelación"}
+        min_length=20,
+        label="Motivo de cancelación de la reserva",
+        widget=forms.Textarea(attrs={"rows": 4}),
+        help_text="Minimo 20 caracteres",
+        error_messages={"required": "Debes indicar el motivo de cancelación"},
     )
     confirmacion = forms.BooleanField(
-        label="Confirmar la cancelación"
+        label="Confirmar la cancelación",
         error_messages={"required": "Debe marcar esta casilla para poder confirmar la cancelación"}
     )
     
