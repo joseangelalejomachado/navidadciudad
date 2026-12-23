@@ -145,9 +145,6 @@ def eliminaractividad(request, pk):
     return render(request, "eventos/evento_confirmar.html", {"actividad": actividad})
 
 
-# Sin sesión -> login. Con sesión pero sin permiso -> 403
-@login_required
-@permission_required("eventos.change_actividad", raise_exception=True)
 def cancelaractividad(request):
     if request.method == "POST":
         formulario = CancelarActividadForm(request.POST)
@@ -157,7 +154,7 @@ def cancelaractividad(request):
             actividad = formulario.cleaned_data["actividad"]
             actividad.cancelada = True
             actividad.motivo_cancelacion = formulario.cleaned_data["motivo"]
-            actividad.save(update_fields=["cancelada", "motivo_cancelacion"])
+            actividad.save()
             messages.success(request, f"La actividad «{actividad.nombre}» se ha cancelado correctamente.")
             return redirect("listaactividades")
     else:

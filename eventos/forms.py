@@ -180,7 +180,7 @@ class CancelarActividadForm(forms.Form):
     """Formulario para cancelar una actividad sin borrarla. Es un Form: no guarda nada por sí mismo."""
 
     actividad = forms.ModelChoiceField(
-        queryset=Actividad.objects.none(),
+        queryset=Actividad.objects.filter(cancelada=False).order_by("nombre"),
         empty_label="Selecciona una actividad",
         label="Actividad",
         error_messages={
@@ -199,12 +199,7 @@ class CancelarActividadForm(forms.Form):
         label="Confirmar la cancelación",
         error_messages={"required": "Debe marcar esta casilla para poder confirmar la cancelación"}
     )
-    
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        # Formulario dinámico
-        self.fields["actividad"].queryset = Actividad.objects.filter(cancelada=False).order_by("nombre")
-    
+
     def clean_actividad(self):
         self.actividad = self.cleaned_data["actividad"]
         if self.actividad.inscripciones.exists():

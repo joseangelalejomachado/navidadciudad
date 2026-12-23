@@ -68,10 +68,6 @@ class Actividad(models.Model):
     def __str__(self):
         return self.nombre
     
-    def plazas_ocupadas(self):
-        """Suma de los asistentes de todas las inscripciones de la actividad."""
-        total = self.inscripciones.aggregate(total=Sum("asistentes"))["total"]
-        return total or 0
     
     def plazas_disponibles(self):
         """Atributo calculado: plazas totales menos plazas ocupadas."""
