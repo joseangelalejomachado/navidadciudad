@@ -41,12 +41,8 @@
     {% endif %}
     <a href="{% url 'listaactividades' %}" class="btn btn-outline-secondary">Volver</a>
     {% if action == 'detail' %}
-    {% if perms.eventos.change_actividad %}
     <a href="{% url 'editaractividad' actividad.pk %}" class="btn btn-outline-primary">Editar</a>
-    {% endif %}
-    {% if perms.eventos.delete_actividad %}
     <a href="{% url 'eliminaractividad' actividad.pk %}" class="btn btn-outline-danger">Eliminar</a>
-    {% endif %}
     {% endif %}
 </form>
 {% endblock %}

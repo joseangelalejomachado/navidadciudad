@@ -1,6 +1,5 @@
 from django.db import models
 from django.core.validators import MaxValueValidator
-from django.db.models import Sum
 from django.utils import timezone
 
 from .validators import (
@@ -69,10 +68,13 @@ class Actividad(models.Model):
         return self.nombre
     
     
+    def plazas_ocupadas(self):
+        """Suma de los asistentes de todas las inscripciones de la actividad."""
+        return sum(inscripcion.asistentes for inscripcion in self.inscripciones.all())
+
     def plazas_disponibles(self):
         """Atributo calculado: plazas totales menos plazas ocupadas."""
-        ocupadas = self.inscripciones.aggregate(total=Sum("asistentes"))["total"] or 0
-        return self.plazas - ocupadas
+        return self.plazas - self.plazas_ocupadas()
     
     def admite_reservas(self):
         """Una actividad admite reservas si no está cancelada, no ha pasado y quedan plazas."""

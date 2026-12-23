@@ -39,12 +39,8 @@
                 {% if actividad.admite_reservas %}
                 <a href="{% url 'inscribirse' %}?actividad={{ actividad.pk }}" class="btn btn-sm btn-success">Inscribirse</a>
                 {% endif %}
-                {% if perms.eventos.change_actividad %}
                 <a href="{% url 'editaractividad' actividad.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
-                {% endif %}
-                {% if perms.eventos.delete_actividad %}
                 <a href="{% url 'eliminaractividad' actividad.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
-                {% endif %}
             </td>
         </tr>
         {% empty %}
@@ -55,9 +51,7 @@
     </tbody>
 </table>
 
-{% if perms.eventos.add_actividad %}
 <a href="{% url 'nuevaactividad' %}" class="btn btn-success">Nueva actividad</a>
-{% endif %}
 <a href="{% url 'cancelaractividad' %}" class="btn btn-outline-danger">Cancelar actividad</a>
 <a href="{% url 'inscribirse' %}" class="btn btn-outline-success">Inscribirse</a>
 {% endblock %}

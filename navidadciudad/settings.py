@@ -150,11 +150,6 @@ MESSAGE_TAGS = {
     messages.ERROR: "alert-danger",
 }
 
-# Autenticación: a dónde se manda al usuario que intenta entrar sin sesión
-LOGIN_URL = "login"
-LOGIN_REDIRECT_URL = "listaactividades"
-LOGOUT_REDIRECT_URL = "listaactividades"
-
 # Crispy Forms: renderiza los formularios con las clases de Bootstrap 5
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 CRISPY_TEMPLATE_PACK = "bootstrap5"

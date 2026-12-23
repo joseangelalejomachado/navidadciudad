@@ -1,8 +1,6 @@
 from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Column, Layout, Row
 from django import forms
-from django.db.models import F, Sum
-from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from .models import Actividad, FichaActividad, Inscripcion, Lugar, Organizador
@@ -117,7 +115,7 @@ class ActividadForm(forms.ModelForm):
 
         # Al editar no se pueden dejar menos plazas que las ya reservadas
         if plazas and self.instance.pk:
-            ocupadas = self.instance.inscripciones.aggregate(total=Sum("asistentes"))["total"] or 0
+            ocupadas = self.instance.plazas_ocupadas()
             if plazas < ocupadas:
                 self.add_error("plazas", f"Ya hay {ocupadas} plazas reservadas: no puedes ofertar menos.")
         return datos
@@ -153,12 +151,11 @@ class InscripcionForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Formulario dinámico, solo se pueden elegir actividades que admiten reservas
-        self.fields["actividad"].queryset = (
-            Actividad.objects.annotate(ocupadas=Coalesce(Sum("inscripciones__asistentes"), 0))
-            .filter(cancelada=False, fecha__gte=timezone.localdate(), plazas__gt=F("ocupadas"))
-            .order_by("fecha", "nombre")
-        )
+        # Formulario dinámico: solo se ofrecen actividades no canceladas y que no han pasado.
+        # Las plazas libres las comprueba clean()
+        self.fields["actividad"].queryset = Actividad.objects.filter(
+            cancelada=False, fecha__gte=timezone.localdate()
+        ).order_by("fecha", "nombre")
 
     def clean(self):
         datos = super().clean()
@@ -202,7 +199,7 @@ class CancelarActividadForm(forms.Form):
 
     def clean_actividad(self):
         self.actividad = self.cleaned_data["actividad"]
-        if self.actividad.inscripciones.exists():
+        if self.actividad.inscripciones.count() > 0:
             raise forms.ValidationError("No se puede cancelar una actividad con inscripciones activas")
         return self.actividad
         

@@ -17,13 +17,12 @@ python manage.py runserver
 - Web: <http://127.0.0.1:8000/>
 - Administración: <http://127.0.0.1:8000/admin/>
 - Datos de ejemplo (opcional): `python manage.py shell < carga_datos.py`
-- Pruebas: `python manage.py test`
 
 ## Permisos
 
-La lista, el detalle y la inscripción son públicos. Crear, editar y eliminar actividades requieren iniciar sesión y tener el permiso `add_actividad`, `change_actividad` o `delete_actividad`.
+La lista, el detalle y la inscripción son públicos. Crear, editar y eliminar actividades requieren el permiso `add_actividad`, `change_actividad` o `delete_actividad` (`permission_required` en la vista). Sin el permiso, la respuesta es 403.
 
-Los permisos se asignan al usuario desde `/admin/`.
+Se inicia sesión desde `/admin/` y los permisos se asignan al usuario también desde `/admin/`.
 
 ## Modelo
 
@@ -48,8 +47,7 @@ Además de los requisitos de la práctica, se han añadido estas mejoras.
 
 ### Interfaz y flujo
 
-- La ficha se crea y se edita en la misma pantalla que la actividad, con dos formularios (`prefix`), `commit=False` y `transaction.atomic()`: se guarda todo o nada.
-- Pantalla de login y logout propia. El parámetro `next` se comprueba con `url_has_allowed_host_and_scheme` y el logout solo acepta POST.
+- La ficha se crea y se edita en la misma pantalla que la actividad, con dos formularios y `commit=False`.
 - Buscador con filtros adicionales: nombre, fecha desde y hasta, precio mínimo y máximo, categoría y lugar (opciones cargadas dinámicamente).
 - Cartel por defecto (`sin_cartel.svg`) para las actividades sin imagen.
 - Página de inscripción independiente y botones de inscripción en la lista.
@@ -57,14 +55,13 @@ Además de los requisitos de la práctica, se han añadido estas mejoras.
 ### Modelo y organización
 
 - `ordering` y `verbose_name` en los modelos, para que el administrador y las listas salgan ordenados y en español.
-- Plazas disponibles calculadas con `Sum` y `Coalesce`, sin guardarlas en la base de datos.
+- Plazas disponibles calculadas con los métodos `plazas_ocupadas()` y `plazas_disponibles()`, sin guardarlas en la base de datos.
 
 ### Calidad y entrega
 
-- Pruebas automáticas de modelos, validaciones, permisos y CRUD en `eventos/tests.py`.
 - `carga_datos.py`: datos de ejemplo (lugares, organizadores y actividades).
 - Historial de Git en commits pequeños, uno por mejora.
 
 ## Fuera de alcance
 
-No hay control de concurrencia: dos inscripciones simultáneas podrían superar las plazas. Una aplicación real lo resolvería con una transacción y bloqueo de fila (`select_for_update()`).
+No hay control de concurrencia: dos inscripciones simultáneas podrían superar las plazas. Una aplicación real necesitaría controlar la concurrencia con transacciones y mecanismos de base de datos.
