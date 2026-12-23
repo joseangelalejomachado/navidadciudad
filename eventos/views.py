@@ -7,7 +7,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from .forms import ActividadForm, FichaActividadForm, FiltroActividadForm, InscripcionForm
+from .forms import (
+    ActividadForm,
+    CancelarActividadForm,
+    FichaActividadForm,
+    FiltroActividadForm,
+    InscripcionForm,
+)
 from .models import Actividad, FichaActividad
 
 
@@ -137,6 +143,27 @@ def eliminaractividad(request, pk):
         return redirect("listaactividades")
     
     return render(request, "eventos/evento_confirmar.html", {"actividad": actividad})
+
+
+# Sin sesión -> login. Con sesión pero sin permiso -> 403
+@login_required
+@permission_required("eventos.change_actividad", raise_exception=True)
+def cancelaractividad(request):
+    if request.method == "POST":
+        formulario = CancelarActividadForm(request.POST)
+
+        if formulario.is_valid():
+            # Si hay errores no se toca la base de datos: solo se llega aquí con todo válido
+            actividad = formulario.cleaned_data["actividad"]
+            actividad.cancelada = True
+            actividad.motivo_cancelacion = formulario.cleaned_data["motivo"]
+            actividad.save(update_fields=["cancelada", "motivo_cancelacion"])
+            messages.success(request, f"La actividad «{actividad.nombre}» se ha cancelado correctamente.")
+            return redirect("listaactividades")
+    else:
+        formulario = CancelarActividadForm()
+
+    return render(request, "eventos/cancelar_form.html", {"formulario": formulario})
 
 
 def inscribirse(request):

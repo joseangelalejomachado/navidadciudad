@@ -15,6 +15,12 @@
     <img src="{% static 'eventos/sin_cartel.svg' %}" alt="Sin cartel" class="img-fluid rounded" style="max-height: 260px;">
     {% endif %}
     <p class="mt-2 mb-0">Plazas libres: <strong>{{ actividad.plazas_disponibles }}</strong> de {{ actividad.plazas }}</p>
+    {% if actividad.cancelada %}
+    <div class="alert alert-danger mt-3 mb-0">
+        <strong>Actividad cancelada.</strong>
+        Motivo: {{ actividad.motivo_cancelacion|default:"no se indicó ningún motivo." }}
+    </div>
+    {% endif %}
 </div>
 {% endif %}
 

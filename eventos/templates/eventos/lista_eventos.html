@@ -58,5 +58,8 @@
 {% if perms.eventos.add_actividad %}
 <a href="{% url 'nuevaactividad' %}" class="btn btn-success">Nueva actividad</a>
 {% endif %}
+{% if perms.eventos.change_actividad %}
+<a href="{% url 'cancelaractividad' %}" class="btn btn-outline-danger">Cancelar actividad</a>
+{% endif %}
 <a href="{% url 'inscribirse' %}" class="btn btn-outline-success">Inscribirse</a>
 {% endblock %}

@@ -192,7 +192,7 @@ class CancelarActividadForm(forms.Form):
         min_length=20,
         label="Motivo de cancelación de la reserva",
         widget=forms.Textarea(attrs={"rows": 4}),
-        help_text="Minimo 20 caracteres",
+        help_text="Mínimo 20 caracteres",
         error_messages={"required": "Debes indicar el motivo de cancelación"},
     )
     confirmacion = forms.BooleanField(
